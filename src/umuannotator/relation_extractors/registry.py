@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-
+from umuannotator.config.paths import PathResolver
 
 
 class RelationExtractorFactory:
@@ -11,6 +11,7 @@ class RelationExtractorFactory:
         name: str,
         *,
         language: str = "es",
+        resolver: PathResolver | None = None,
         **kwargs: Any,
     ):
         if name == "stanza-dependency":
@@ -44,6 +45,7 @@ class RelationExtractorFactory:
 
             return ReportedSpeechRelationExtractor(
                 source=source,
+                resolver=resolver,
             )
 
         if name == "copular-predication":
@@ -68,6 +70,7 @@ def build_relation_extractors(
     configs: list,
     *,
     language: str = "es",
+    resolver: PathResolver | None = None,
 ):
     factory = RelationExtractorFactory()
 
@@ -89,6 +92,7 @@ def build_relation_extractors(
             factory.create(
                 name,
                 language=language,
+                resolver=resolver,
                 **params,
             )
         )

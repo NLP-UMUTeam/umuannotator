@@ -2,14 +2,15 @@ from __future__ import annotations
 
 from pathlib import Path
 import json
-
 import typer
 from prompt_toolkit import PromptSession
 from prompt_toolkit.formatted_text import FormattedText
 from prompt_toolkit.history import FileHistory
 from rich.console import Console
 
-from umuannotator.config.loader import load_config
+from umuannotator.config.loader import (
+    load_config_with_resolver,
+)
 from umuannotator.document.model import Document
 from umuannotator.pipeline.runner import (
     annotate_text,
@@ -44,8 +45,14 @@ def shell(
     ),
 ) -> None:
     """Start an interactive shell to annotate one text at a time."""
-    config = load_config(config_path)
-    pipeline, pipeline_context = build_pipeline_from_config(config)
+    config, resolver = load_config_with_resolver(
+        config_path
+    )
+
+    pipeline, pipeline_context = build_pipeline_from_config(
+        config,
+        resolver=resolver,
+    )
 
     current_output_format = output_format
     session_metadata: dict = {}

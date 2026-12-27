@@ -32,7 +32,11 @@ from umuannotator.annotation_enrichers.registry import (
     build_annotation_enrichers,
 )
 from umuannotator.annotators.registry import build_annotators
-from umuannotator.config.loader import load_config
+from umuannotator.config.loader import (
+    load_config_with_resolver,
+)
+from umuannotator.config.paths import PathResolver
+
 from umuannotator.io.loader import (
     count_corpus_input_documents,
     iter_corpus_input_batches,
@@ -84,13 +88,14 @@ def run_from_config(
     batch_size: int = DEFAULT_BATCH_SIZE,
     resume: bool = False,
 ) -> dict:
-    config = load_config(
+    config, resolver = load_config_with_resolver(
         config_path
     )
 
     pipeline, pipeline_context = (
         build_pipeline_from_config(
-            config
+            config,
+            resolver=resolver,
         )
     )
 
@@ -519,7 +524,12 @@ def annotate_text(
 
 def build_pipeline_from_config(
     config: dict,
+    *,
+    resolver: PathResolver | None = None,
 ) -> tuple[AnnotationPipeline, dict]:
+    if resolver is None:
+        resolver = PathResolver.from_config(config)
+
     ontology_config = config.get(
         "ontology",
         {},
@@ -527,6 +537,12 @@ def build_pipeline_from_config(
 
     ontology_path = ontology_config.get(
         "path"
+    )
+
+    resolved_ontology_path = (
+        str(resolver.resolve(ontology_path))
+        if ontology_path
+        else None
     )
 
     language = ontology_config.get(
@@ -540,6 +556,7 @@ def build_pipeline_from_config(
             [],
         ),
         language=language,
+        resolver=resolver,
     )
 
     annotators = build_annotators(
@@ -550,6 +567,7 @@ def build_pipeline_from_config(
         language=language,
         ontology_path=ontology_path,
         config=config,
+        resolver=resolver,
     )
 
     pipeline = AnnotationPipeline(
@@ -581,6 +599,7 @@ def build_pipeline_from_config(
                 [],
             ),
             language=language,
+            resolver=resolver,
         )
     )
 
@@ -632,7 +651,8 @@ def build_pipeline_from_config(
             relation_enrichment_pipeline
         ),
         "language": language,
-        "ontology_path": ontology_path,
+        "ontology_path": resolved_ontology_path,
+        "resolver": resolver,
     }
 
 

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from typing import Any
-
+from umuannotator.config.paths import PathResolver
 
 class PreprocessorFactory:
     def create(
@@ -9,12 +9,23 @@ class PreprocessorFactory:
         name: str,
         *,
         language: str = "es",
+        resolver: PathResolver | None = None,
         **kwargs: Any,
     ):
         if name == "stanza":
             from umuannotator.preprocessors.stanza import (
                 StanzaPreprocessor,
             )
+
+            cache_dir = kwargs.get(
+                "cache_dir",
+                ".cache/stanza",
+            )
+
+            if resolver is not None:
+                cache_dir = str(
+                    resolver.resolve(cache_dir)
+                )
 
             return StanzaPreprocessor(
                 language=kwargs.get(
@@ -25,10 +36,7 @@ class PreprocessorFactory:
                     "processors",
                     "tokenize,pos,lemma,ner",
                 ),
-                cache_dir=kwargs.get(
-                    "cache_dir",
-                    ".cache/stanza",
-                ),
+                cache_dir=cache_dir,
                 use_cache=kwargs.get(
                     "use_cache",
                     True,
@@ -52,6 +60,7 @@ def build_preprocessors(
     configs: list,
     *,
     language: str = "es",
+    resolver: PathResolver | None = None,
 ):
     factory = PreprocessorFactory()
     preprocessors = []
@@ -72,8 +81,8 @@ def build_preprocessors(
             factory.create(
                 name,
                 language=language,
+                resolver=resolver,
                 **params,
             )
         )
-
     return preprocessors

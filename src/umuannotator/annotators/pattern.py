@@ -6,6 +6,7 @@ from typing import Any, Literal
 import yaml
 
 from umuannotator.document.model import Annotation, Document
+from umuannotator.config.paths import PathResolver
 
 
 MatchType = Literal["regex", "phrase"]
@@ -45,6 +46,7 @@ class PatternAnnotator:
         ignore_case: bool = True,
         word_boundaries: bool = True,
         conflict_strategy: ConflictStrategy = "longest_priority",
+        resolver: PathResolver | None = None,
     ):
         self.source = source
         self.layer = layer
@@ -52,7 +54,13 @@ class PatternAnnotator:
         self.word_boundaries = word_boundaries
         self.conflict_strategy = conflict_strategy
 
-        config = self._load_config(source)
+        resource_path = (
+            str(resolver.resolve(source))
+            if resolver is not None
+            else source
+        )
+
+        config = self._load_config(resource_path)
         self.defaults = config.get("defaults", {}) or {}
         self.rules = self._load_rules(config)
         self._compiled = self._compile_rules(self.rules)

@@ -1,6 +1,6 @@
 from typing import Any
 from pathlib import Path
-
+from umuannotator.config.paths import PathResolver
 import yaml
 
 class AnnotatorFactory:
@@ -11,6 +11,7 @@ class AnnotatorFactory:
         language: str = "es",
         ontology_path: str | None = None,
         config: dict | None = None,
+        resolver: PathResolver | None = None,
         **kwargs: Any,
     ):
         if name == "ontology":
@@ -21,7 +22,13 @@ class AnnotatorFactory:
             from umuannotator.ontology.loader import load_ontology
             from umuannotator.ontology.index import build_index
 
-            graph = load_ontology(ontology_path)
+            resource_path = (
+                str(resolver.resolve(ontology_path))
+                if resolver is not None
+                else ontology_path
+            )
+
+            graph = load_ontology(resource_path)
 
             concepts = build_index(
                 graph,
@@ -64,6 +71,7 @@ class AnnotatorFactory:
                 ignore_case=ignore_case,
                 word_boundaries=word_boundaries,
                 conflict_strategy=conflict_strategy,
+                resolver=resolver,
             )
 
         if name == "duckling":
@@ -129,7 +137,11 @@ class AnnotatorFactory:
                     "lexical-semantics annotator requires source"
                 )
 
-            source_path = Path(source)
+            source_path = (
+                resolver.resolve(source)
+                if resolver is not None
+                else Path(source)
+            )
 
             with source_path.open(
                 encoding="utf-8",
@@ -180,6 +192,7 @@ def build_annotators(
     language: str = "es",
     ontology_path: str | None = None,
     config: dict | None = None,
+    resolver: PathResolver | None = None,
 ):
     factory = AnnotatorFactory()
 
@@ -203,6 +216,7 @@ def build_annotators(
                 language=language,
                 ontology_path=ontology_path,
                 config=config,
+                resolver=resolver,
                 **params,
             )
         )

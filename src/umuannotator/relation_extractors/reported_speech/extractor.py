@@ -5,6 +5,8 @@ from typing import Any
 
 import yaml
 
+from umuannotator.config.paths import PathResolver
+
 from umuannotator.document import (
     Document,
     Relation,
@@ -18,10 +20,17 @@ class ReportedSpeechRelationExtractor:
         self,
         *,
         source: str,
+        resolver: PathResolver | None = None,
     ):
         self.source = source
 
-        config = self._load_config(source)
+        resource_path = (
+            str(resolver.resolve(source))
+            if resolver is not None
+            else source
+        )
+
+        config = self._load_config(resource_path)
         self.reporting_lemmas = self._load_reporting_lemmas(
             config
         )
