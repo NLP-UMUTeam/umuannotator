@@ -8,6 +8,9 @@ from math import ceil
 from time import perf_counter
 from tqdm.auto import tqdm
 from pathlib import Path
+from copy import deepcopy
+
+from umuannotator.document.model import Document
 
 from umuannotator.metrics.streaming import (
     collect_tfidf_statistics,
@@ -459,6 +462,60 @@ def _process_local_corpus(
         )
 
     return corpus
+
+def annotate_text(
+    text: str,
+    *,
+    pipeline: AnnotationPipeline,
+    pipeline_context: dict,
+    metadata: dict | None = None,
+) -> Document:
+    """Annotate a single text using an initialized pipeline."""
+    document = Document(
+        text=text,
+        metadata=deepcopy(metadata or {}),
+    )
+
+    document = pipeline.run_document(document)
+
+    annotation_enrichers = pipeline_context.get(
+        "annotation_enrichers",
+        [],
+    )
+    annotation_enrichment_pipeline = pipeline_context[
+        "annotation_enrichment_pipeline"
+    ]
+
+    if annotation_enrichers:
+        document = annotation_enrichment_pipeline.run_document(
+            document
+        )
+
+    relation_extractors = pipeline_context.get(
+        "relation_extractors",
+        [],
+    )
+    relation_pipeline = pipeline_context[
+        "relation_pipeline"
+    ]
+
+    if relation_extractors:
+        document = relation_pipeline.run_document(document)
+
+    relation_enrichers = pipeline_context.get(
+        "relation_enrichers",
+        [],
+    )
+    relation_enrichment_pipeline = pipeline_context[
+        "relation_enrichment_pipeline"
+    ]
+
+    if relation_enrichers:
+        document = relation_enrichment_pipeline.run_document(
+            document
+        )
+
+    return document
 
 def build_pipeline_from_config(
     config: dict,

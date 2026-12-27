@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-from copy import deepcopy
 import json
 
 import typer
@@ -12,7 +11,10 @@ from rich.console import Console
 
 from umuannotator.config.loader import load_config
 from umuannotator.document.model import Document
-from umuannotator.pipeline.runner import build_pipeline_from_config
+from umuannotator.pipeline.runner import (
+    annotate_text,
+    build_pipeline_from_config,
+)
 from umuannotator.renderers.tables import document_annotations_table
 from umuannotator.serialization.documents import serialize_document
 
@@ -156,12 +158,12 @@ def shell(
             )
             continue
 
-        document = _annotate_text(
+        document = annotate_text(
             text,
             pipeline=pipeline,
             pipeline_context=pipeline_context,
             metadata=session_metadata,
-            )
+        )
 
         _render_document(
             document,
