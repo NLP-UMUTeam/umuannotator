@@ -1,15 +1,27 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 
-from umuannotator.config.loader import load_config
+from umuannotator.config.loader import (
+    load_config_with_resolver,
+)
+from umuannotator.config.paths import PathResolver
 
+@dataclass(frozen=True)
+class ServerConfiguration:
+    """A discovered annotation configuration and its resources."""
+
+    id: str
+    path: Path
+    config: dict
+    resolver: PathResolver
 
 def discover_configurations(
     config_dir: str | Path = "configs",
-) -> dict[str, dict]:
+) -> dict[str, ServerConfiguration]:
     """Discover server-enabled YAML configurations."""
-    directory = Path(config_dir)
+    directory = Path(config_dir).resolve()
 
     if not directory.is_dir():
         raise FileNotFoundError(
@@ -25,7 +37,7 @@ def discover_configurations(
         if path.suffix.lower() not in {".yml", ".yaml"}:
             continue
 
-        config = load_config(str(path))
+        config, resolver = load_config_with_resolver(path)
 
         if not config.get("server", {}).get("enabled", True):
             continue
@@ -37,16 +49,23 @@ def discover_configurations(
                 f"Duplicate configuration id: {config_id}"
             )
 
-        configurations[config_id] = config
+        configurations[config_id] = ServerConfiguration(
+            id=config_id,
+            path=path,
+            config=config,
+            resolver=resolver,
+        )
 
     return configurations
 
 
 def describe_configuration(
-    config_id: str,
-    config: dict,
+    configuration: ServerConfiguration,
 ) -> dict:
     """Build the public description of a configuration."""
+    config_id = configuration.id
+    config = configuration.config
+
     metadata = config.get("metadata", {})
     ontology = config.get("ontology", {})
 
