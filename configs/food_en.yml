@@ -1,3 +1,12 @@
+metadata:
+  name: English Food
+  description: >
+    Ontology-based semantic annotation of English food-related texts,
+    including temporal expressions.
+
+server:
+  enabled: true
+
 ontology:
   path: resources/food_en.owl
   language: en

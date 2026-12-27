@@ -1,3 +1,12 @@
+metadata:
+  name: Spanish News TF-IDF
+  description: >
+    Experimental configuration for corpus-level TF-IDF
+    and extended TF-IDF analysis.
+
+server:
+  enabled: false
+
 annotation_enrichers:
   - name: overlap
     strategy: longest_non_overlapping

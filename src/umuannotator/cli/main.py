@@ -6,6 +6,7 @@ from umuannotator.cli import (
     preprocess,
     render,
     shell,
+    serve,
 )
 from umuannotator.pipeline.runner import (
     run_from_config,
@@ -38,6 +39,10 @@ app.add_typer(
 app.add_typer(
     shell.app,
     name="shell",
+)
+app.add_typer(
+    serve.app,
+    name="serve",
 )
 
 

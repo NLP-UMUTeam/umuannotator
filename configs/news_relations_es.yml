@@ -1,3 +1,13 @@
+metadata:
+  name: Spanish News
+  description: >
+    Semantic and linguistic annotation of Spanish news articles,
+    including named entities, temporal expressions, quantities,
+    lexical semantics and relation extraction.
+
+server:
+  enabled: true
+
 annotation_enrichers:
   - name: overlap
     strategy: longest_non_overlapping
